@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Attendance Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f6f9;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #1e293b;
+    color: white;
+    position: fixed;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: #38bdf8;
+}
+
+.sidebar p {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+/* Main */
+.main {
+    margin-left: 240px;
+    padding: 20px;
+}
+
+/* Dashboard cards */
+.card {
+    background: white;
+    padding: 15px;
+    margin: 10px;
+    display: inline-block;
+    width: 200px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Table */
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+button {
+    padding: 5px 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.present { background: #22c55e; color: white; }
+.absent { background: #ef4444; color: white; }
+
+input, select {
+    padding: 8px;
+    margin: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Attendance System</h2>
+    <p>Dashboard</p>
+    <p>Students</p>
+    <p>Reports</p>
+</div>
+
+<div class="main">
+
+<h1>Class Attendance Dashboard</h1>
+
+<!-- Search -->
+<input type="text" id="search" placeholder="Search Student ID" onkeyup="renderTable()">
+
+<!-- Section -->
+<select id="sectionFilter" onchange="renderTable()">
+    <option value="All">All Sections</option>
+    <option value="A">Section A</option>
+    <option value="B">Section B</option>
+</select>
+
+<!-- Stats -->
+<div class="card">Total Students: <span id="total"></span></div>
+<div class="card">Present: <span id="presentCount"></span></div>
+<div class="card">Absent: <span id="absentCount"></span></div>
+
+<!-- Table -->
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Section</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+</div>
+
+<script>
+// -------------------------------
+// STUDENT DATA (your IDs added)
+// -------------------------------
+let students = [
+"232-35-001","232-35-002","232-35-003","232-35-004","232-35-005",
+"232-35-006","232-35-007","232-35-008","232-35-009","232-35-010",
+"232-35-011","232-35-012","232-35-013","232-35-014","232-35-015",
+"232-35-016"
+].map((id,i)=>({
+    id:id,
+    section: i%2==0 ? "A":"B",
+    status:"Absent"
+}));
+
+// -------------------------------
+function renderTable(){
+
+let search = document.getElementById("search").value;
+let filter = document.getElementById("sectionFilter").value;
+
+let table = document.getElementById("table");
+table.innerHTML = "";
+
+let present = 0;
+let absent = 0;
+
+students.forEach((s,index)=>{
+
+    if(filter!="All" && s.section!=filter) return;
+    if(!s.id.includes(search)) return;
+
+    if(s.status=="Present") present++;
+    else absent++;
+
+    table.innerHTML += `
+    <tr>
+        <td>${s.id}</td>
+        <td>${s.section}</td>
+        <td>${s.status}</td>
+        <td>
+            <button class="present" onclick="markPresent(${index})">Present</button>
+            <button class="absent" onclick="markAbsent(${index})">Absent</button>
+        </td>
+    </tr>
+    `;
+});
+
+document.getElementById("total").innerText = students.length;
+document.getElementById("presentCount").innerText = present;
+document.getElementById("absentCount").innerText = absent;
+}
+
+function markPresent(i){
+students[i].status = "Present";
+renderTable();
+}
+
+function markAbsent(i){
+students[i].status = "Absent";
+renderTable();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>
